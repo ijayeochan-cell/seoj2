@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내일도, 사랑해 - The Miracle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;600&family=Pretendard:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6a89cc; /* 여주인공의 눈/머리색 포인트 */
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --text-color: #2c3e50;
+            --accent-gold: #f1c40f; /* 여왕/기적의 상징 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif KR', serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 배경에 은은한 빛 효과 */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(106, 137, 204, 0.2) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(50px);
+        }
+
+        /* 메인 컨테이너 */
+        .container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        /* 왼쪽: 앨범 아트 & 플레이어 */
+        .left-panel {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid rgba(0,0,0,0.05);
+            background: linear-gradient(to bottom, #fff, #f9f9f9);
+        }
+
+        .album-art {
+            width: 320px;
+            height: 450px; /* 세로형 이미지 비율 반영 */
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .album-art:hover img {
+            transform: scale(1.03);
+        }
+
+        /* 완치/기적 뱃지 */
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge::before {
+            content: "✨";
+        }
+
+        .song-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .song-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #333, #6a89cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .artist {
+            font-family: 'Pretendard', sans-serif;
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* 오디오 플레이어 커스텀 */
+        .audio-player {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        audio {
+            width: 100%;
+            height: 40px;
+            border-radius: 20px;
+        }
+        
+        /* 오디오 컨트롤러 스타일링 (Webkit 브라우저용) */
+        audio::-webkit-media-controls-panel {
+            background-color: #f0f3f8;
+        }
+
+        /* 오른쪽: 가사 */
+        .right-panel {
+            flex: 1.2;
+            padding: 50px;
+            position: relative;
+            background-image: url('data:image/svg+xml,%3Csvg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%239C92AC" fill-opacity="0.05" fill-rule="evenodd"%3E%3Ccircle cx="3" cy="3" r="3"/%3E%3Ccircle cx="13" cy="13" r="3"/%3E%3C/g%3E%3C/svg%3E');
+        }
+
+        .lyrics-header {
+            font-family: 'Pretendard', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .lyrics-scroll {
+            height: 500px;
+            overflow-y: auto;
+            padding-right: 15px;
+            /* 스크롤바 디자인 */
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) #eee;
+        }
+
+        .lyrics-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .lyrics-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(106, 137, 204, 0.5);
+            border-radius: 10px;
+        }
+
+        .lyrics-content {
+            font-size: 1.1rem;
+            line-height: 2.2;
+            white-space: pre-wrap;
+            color: #555;
+        }
+
+        /* 가사 강조 부분 */
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 600;
+            background: linear-gradient(to top, rgba(106, 137, 204, 0.1) 50%, transparent 50%);
+        }
+        
+        .verse { margin-bottom: 25px; }
+
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 400px;
+            }
+            .left-panel {
+                padding: 30px 20px;
+                border-right: none;
+                border-bottom: 1px solid rgba(0,0,0,0.05);
+            }
+            .album-art {
+                width: 250px;
+                height: 350px;
+            }
+            .right-panel {
+                padding: 30px 25px;
+            }
+            .lyrics-scroll {
+                height: 300px;
+            }
+            .song-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="album-art">
+                <img src="https://raw.githubusercontent.com/ijayeochan-cell/crak-jayeo/refs/heads/main/j11.png" alt="내일도 사랑해 - 기적">
+                <div class="badge">MIRACLE COMPLETE</div>
+            </div>
+
+            <div class="song-info">
+                <div class="song-title">내일도, 사랑해</div>
+                <div class="artist">서은지 (CV. Suno AI)</div>
+            </div>
+
+            <div class="audio-player">
+                <audio controls autoplay loop>
+                    <source src="https://github.com/ijayeochan-cell/crak-jayeo/raw/refs/heads/main/%EB%82%B4%EC%9D%BC%EB%8F%84%EC%82%AC%EB%9E%91%ED%95%B42.mp3" type="audio/mpeg">
+                    브라우저가 오디오 태그를 지원하지 않습니다.
+                </audio>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="lyrics-header">Original Soundtrack Track.01</div>
+            <div class="lyrics-scroll">
+                <div class="lyrics-content">
+<div class="verse">
+침대 옆 달력에는 붉은 동그라미가,
+줄어드는 나의 모래시계.
+너는 웃지만 떨리는 손끝을
+나는 다 봤는걸
+</div>
+<div class="verse">
+점점 흐려지는 창밖의 풍경들
+자꾸만 잠이 쏟아지는데
+무서워, 사실은 나 너무 무서워
+내일 아침엔 눈을 뜨지 못할까 봐
+</div>
+<div class="verse highlight">
+하지만 따스한 손을 잡으면
+멈춰가던 심장이 다시 뛰어
+아직은 안녕이라 말하지 않아,
+기적을 믿어볼래
+</div>
+<div class="verse">
+내일도 사랑해,
+시간이 우리를 갈라놓으려 해도
+마지막 순간까지 네 이름을 부를게
+나의 세상은 오직 너 하나뿐이야
+(Yeah, I promise you)
+</div>
+<div class="verse">
+하얀 천장 대신 네 얼굴을 보고 싶어
+약 대신 네 향기를 맡고 싶어
+신님이 내게 물어보신다면
+천국보다 너의 곁을 택할 거야
+</div>
+<div class="verse highlight" style="color:#e1b12c;">
+깊은 밤이 지나 새벽이 오듯
+거짓말처럼 고통이 사라져 가
+들려? 다시 힘차게 뛰는 소리
+이건 꿈이 아니야, 우리의 기적이야!
+</div>
+<div class="verse">
+모레도 사랑해,
+아무 데도 가지 않아, 딱 붙어 있을게
+몇 번의 계절이 지나고 또 지나도
+매일 아침 눈을 뜨면 말해줄 거야
+</div>
+<div class="verse">
+다녀왔어, 오빠
+나 이제 안 아파
+<br>
+내일도, 그리고 영원히
+사랑해
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
